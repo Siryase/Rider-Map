@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="RIDER MAP">
+  <meta name="theme-color" content="#070A1A">
+  <title>RIDER MAP</title>
+
+  <!-- Harita kütüphanesi (Leaflet) - ücretsiz -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="map"></div>
+
+  <!-- Üst başlık -->
+  <header class="topbar">
+    <div class="brand">RIDER<span>MAP</span></div>
+    <button id="layerBtn" class="chip" type="button">Standart</button>
+  </header>
+
+  <!-- Alt panel -->
+  <nav class="dock">
+    <button id="locateBtn" class="dock-btn main" type="button">
+      <span class="dot"></span>
+      <span id="locateText">Konumum</span>
+    </button>
+    <div class="dock-info" id="statusText">İstanbul</div>
+  </nav>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
