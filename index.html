@@ -4,35 +4,124 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="RIDER MAP">
-  <meta name="theme-color" content="#070A1A">
+  <meta name="theme-color" content="#060818">
   <title>RIDER MAP</title>
 
-  <!-- Harita kütüphanesi (Leaflet) - ücretsiz -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
-<body>
+<body data-state="idle" data-mode="city">
 
-  <div id="map"></div>
+  <!-- Harita (sürüş modunda eğilir ve döner) -->
+  <div id="stage"><div id="map"></div></div>
 
-  <!-- Üst başlık -->
-  <header class="topbar">
-    <div class="brand">RIDER<span>MAP</span></div>
-    <button id="layerBtn" class="chip" type="button">Standart</button>
+  <!-- Işık ve derinlik katmanları -->
+  <div class="fx fx-top"></div>
+  <div class="fx fx-fade"></div>
+  <div class="fx fx-horizon"></div>
+  <div class="fx fx-bottom"></div>
+  <div class="fx fx-vignette"></div>
+
+  <!-- Üst kart: marka, mod seçimi, başlangıç ve varış -->
+  <header id="routeCard" class="card">
+    <div class="card-head">
+      <div class="brand">RIDER<b>MAP</b></div>
+      <div class="seg" id="modeSeg">
+        <button type="button" data-mode="city" class="on">Şehir</button>
+        <button type="button" data-mode="terrain">Arazi</button>
+      </div>
+    </div>
+
+    <div class="route-fields">
+      <div class="rail"><i class="rail-a"></i><i class="rail-line"></i><i class="rail-b"></i></div>
+      <div class="fields">
+        <button id="startField" class="field start" type="button">
+          <span id="startText">Konum aranıyor</span>
+          <small id="gpsAcc"></small>
+        </button>
+        <div class="field end">
+          <input id="destInput" type="text" inputmode="search" enterkeyhint="search"
+                 placeholder="Nereye gidiyoruz?" autocomplete="off" autocorrect="off"
+                 autocapitalize="off" spellcheck="false" aria-label="Varış noktası">
+          <button id="clearBtn" class="clear" type="button" aria-label="Temizle">
+            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <ul id="suggest" class="suggest"></ul>
   </header>
 
-  <!-- Alt panel -->
-  <nav class="dock">
-    <button id="locateBtn" class="dock-btn main" type="button">
-      <span class="dot"></span>
-      <span id="locateText">Konumum</span>
-    </button>
-    <div class="dock-info" id="statusText">İstanbul</div>
-  </nav>
+  <!-- Sürüşte sıradaki dönüş -->
+  <section id="turn" class="turn">
+    <div class="turn-arrow">
+      <svg id="turnArrow" viewBox="0 0 48 48"><path d="M24 6 L38 26 H29 V42 H19 V26 H10 Z"/></svg>
+    </div>
+    <div class="turn-info">
+      <div class="turn-dist" id="turnDist">-</div>
+      <div class="turn-text" id="turnText">-</div>
+      <div class="turn-street" id="turnStreet"></div>
+    </div>
+  </section>
+
+  <!-- Arazi renk açıklaması -->
+  <div id="legend" class="legend">
+    <span><i class="sw sw-track"></i>Stabilize ve orman yolu</span>
+    <span><i class="sw sw-path"></i>Patika</span>
+  </div>
+
+  <!-- Konuma dön -->
+  <button id="recenterBtn" class="fab" type="button" aria-label="Konumuma git">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="7.5"/></svg>
+  </button>
+
+  <!-- Rota önizleme -->
+  <section id="sheet" class="sheet">
+    <div class="sheet-main">
+      <div class="big" id="sheetTime">-</div>
+      <div class="sheet-meta">
+        <span id="sheetDist">-</span>
+        <span id="sheetEta">-</span>
+      </div>
+    </div>
+    <div class="sheet-actions">
+      <button id="cancelBtn" class="ghost" type="button" aria-label="Rotayı kapat">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <button id="startDriveBtn" class="go" type="button">Sürüşü başlat</button>
+    </div>
+  </section>
+
+  <!-- Sürüş göstergeleri -->
+  <section id="hud" class="hud">
+    <div class="hud-progress"><i id="hudBar"></i></div>
+    <div class="hud-row">
+      <div class="speed">
+        <b id="hudSpeed">0</b><small>km/sa</small>
+      </div>
+      <div class="hud-stats">
+        <div><b id="hudRemain">-</b><small>kalan</small></div>
+        <div><b id="hudEta">-</b><small>varış</small></div>
+      </div>
+      <button id="endDriveBtn" class="end" type="button">Bitir</button>
+    </div>
+  </section>
+
+  <div id="toast" class="toast" role="status"></div>
+  <div id="credit" class="credit">
+    © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> ·
+    © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>
+  </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-  <script src="app.js"></script>
+  <script src="geo.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
